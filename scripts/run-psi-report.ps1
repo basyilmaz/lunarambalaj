@@ -10,8 +10,8 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-if (-not (Test-Path (Join-Path $ProjectRoot 'docs\release'))) {
-    New-Item -ItemType Directory -Path (Join-Path $ProjectRoot 'docs\release') -Force | Out-Null
+if (-not (Test-Path (Join-Path $ProjectRoot 'docs/release'))) {
+    New-Item -ItemType Directory -Path (Join-Path $ProjectRoot 'docs/release') -Force | Out-Null
 }
 
 $allowed = @('mobile', 'desktop')
@@ -28,7 +28,7 @@ if ([string]::IsNullOrWhiteSpace($ApiKey) -and $env:PSI_API_KEY) {
 $now = Get-Date
 if ([string]::IsNullOrWhiteSpace($OutputPath)) {
     $stamp = $now.ToString('yyyyMMdd-HHmmss')
-    $OutputPath = Join-Path $ProjectRoot "docs\release\perf-$stamp.md"
+    $OutputPath = Join-Path $ProjectRoot "docs/release/perf-$stamp.md"
 }
 
 function Normalize-Score {
@@ -60,8 +60,10 @@ function Get-AuditDisplay {
     }
 
     $audit = $Audits[$Key]
-    $score = Normalize-Score -Score $audit.score
-    $display = Normalize-Text -Value ([string]$audit.displayValue)
+    # StrictMode: bazı denetimlerde (ör. bilgi amaçlı olanlar) score/displayValue alanı hiç yok
+    $props = $audit.PSObject.Properties
+    $score = Normalize-Score -Score $(if ($props['score']) { $audit.score } else { $null })
+    $display = Normalize-Text -Value $(if ($props['displayValue']) { [string]$audit.displayValue } else { '' })
     return [pscustomobject]@{ Score = $score; Display = $display }
 }
 
@@ -155,7 +157,7 @@ function Get-PsiFromLighthouse {
         }
     }
 
-    $tmp = Join-Path $env:TEMP ("psi-$Strategy-" + [guid]::NewGuid().ToString('N') + '.json')
+    $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ("psi-$Strategy-" + [guid]::NewGuid().ToString('N') + '.json')
     $cmd = @(
         '--yes', 'lighthouse', $TargetUrl,
         '--only-categories=performance',
@@ -213,7 +215,7 @@ foreach ($strategy in $Strategies) {
         }
 
         if ([string]::IsNullOrWhiteSpace($statusCode)) {
-            $errorText = 'API unavailable.'
+            $errorText = "API unavailable ($($_.Exception.GetType().Name): $($_.Exception.Message))."
         }
         else {
             $errorText = "API unavailable (HTTP $statusCode)."

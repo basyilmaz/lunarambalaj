@@ -15,7 +15,8 @@ permissions:
 
 jobs:
   psi-report:
-    runs-on: windows-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     env:
       TARGET_URL: ${{ github.event.inputs.target_url || 'https://lunarambalaj.com' }}
       PSI_API_KEY: ${{ secrets.PSI_API_KEY }}
