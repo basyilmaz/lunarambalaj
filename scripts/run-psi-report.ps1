@@ -60,8 +60,10 @@ function Get-AuditDisplay {
     }
 
     $audit = $Audits[$Key]
-    $score = Normalize-Score -Score $audit.score
-    $display = Normalize-Text -Value ([string]$audit.displayValue)
+    # StrictMode: bazı denetimlerde (ör. bilgi amaçlı olanlar) score/displayValue alanı hiç yok
+    $props = $audit.PSObject.Properties
+    $score = Normalize-Score -Score $(if ($props['score']) { $audit.score } else { $null })
+    $display = Normalize-Text -Value $(if ($props['displayValue']) { [string]$audit.displayValue } else { '' })
     return [pscustomobject]@{ Score = $score; Display = $display }
 }
 
