@@ -213,7 +213,7 @@ foreach ($strategy in $Strategies) {
         }
 
         if ([string]::IsNullOrWhiteSpace($statusCode)) {
-            $errorText = 'API unavailable.'
+            $errorText = "API unavailable ($($_.Exception.GetType().Name): $($_.Exception.Message))."
         }
         else {
             $errorText = "API unavailable (HTTP $statusCode)."
