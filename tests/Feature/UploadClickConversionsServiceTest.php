@@ -40,6 +40,10 @@ class UploadClickConversionsServiceTest extends TestCase
 
     public function test_uploads_won_deal_events_with_gclid_to_google_ads(): void
     {
+        // EventLog.created_at fillable değil, kayıt "şimdi" tarihini alır; saati aralığın içine sabitle
+        // (sabit tarihli Mayıs 2026 aralığı, saat Mayıs dışındayken testi kırıyordu).
+        $this->travelTo(CarbonImmutable::parse('2026-05-12 14:00:00'));
+
         AdIntegration::query()->create([
             'platform' => 'google_ads',
             'name' => 'Google Ads',
